@@ -80,8 +80,9 @@
 .desktop-tab.active{background:var(--red);color:white}
 @media(min-width:601px){
  #homeMenu{display:none!important}
- .page#dashboard:not(.active){display:block}
- .page:not(.active):not(#dashboard){display:none}
+ /* Sur PC, seule la rubrique active doit être visible. */
+ .page{display:none}
+ .page.active{display:block}
  .page-back{display:none!important}
 }
 @media(max-width:600px){
