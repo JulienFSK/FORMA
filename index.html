@@ -22,7 +22,7 @@
 .workout-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rest-big{font-size:38px;font-weight:800;text-align:center;margin:8px}
 .exercise-image{width:58px;height:58px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(145deg,#28252b,#5a3826);flex-shrink:0}
-@media(max-width:600px){.set-row{grid-template-columns:22px 1fr 1fr auto}.set-row .set-label{display:none}}
+@media(max-width:600px){.set-head{grid-template-columns:24px minmax(72px,1.05fr) minmax(64px,.85fr) minmax(64px,.85fr) 46px;gap:4px;font-size:9px}.set-row{grid-template-columns:24px minmax(72px,1.05fr) minmax(64px,.85fr) minmax(64px,.85fr) 46px;gap:4px;align-items:center}.set-row input{box-sizing:border-box;width:100%;min-width:0;padding:8px 5px;font-size:13px}.set-row button{width:46px;min-width:46px;padding:8px 3px;font-size:12px;white-space:nowrap}.set-row .previous-set{min-width:0;font-size:10px;white-space:nowrap;text-align:center}.set-head span{min-width:0;text-align:center}.workout-ex{overflow:hidden}#timerArea{scroll-margin-top:14px}}
 
 /* Historique : cartes de séance avec aperçu concret des exercices réalisés */
 .history-card{border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0;background:var(--panel)}
@@ -547,7 +547,7 @@ function startRoutine(rid){
  const r=db.routines.find(x=>x.id===rid);if(!r)return;
  if(db.activeSession&&!confirm('Une séance est déjà en cours. La remplacer ?'))return;
  db.activeSession={id:id(),title:r.title,image:r.image||'',start:Date.now(),exercises:r.exercises.map(e=>({...e,rest:+e.rest||90,sets:e.sets.map(st=>({...st,done:false,weight:st.weight??'',reps:st.reps??''}))}))};
- saveSession(false);go('training');renderSession();
+ saveSession(false);go('training');renderSession();requestAnimationFrame(()=>{const target=document.getElementById('timerArea');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});});
 }
 function renderSession(){
  const area=document.getElementById('timerArea');
