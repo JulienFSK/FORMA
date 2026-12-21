@@ -80,15 +80,125 @@
 .desktop-tab.active{background:var(--red);color:white}
 @media(min-width:601px){
  #homeMenu{display:none!important}
- .page#dashboard{display:block}
- .page:not(.active){display:none}
+ .page#dashboard:not(.active){display:block}
+ .page:not(.active):not(#dashboard){display:none}
  .page-back{display:none!important}
 }
 @media(max-width:600px){
  .desktop-nav{display:none!important}
  #homeMenu{display:block}
 }
-</style></head>
+</style>
+<style id="forma-premium-redesign-v20">
+/* FORMA V20 — refonte visuelle globale, sans modifier les données ni les fonctions */
+:root{
+ --bg:#0b0d11;--panel:#151920;--panel2:#1d232c;--line:#2b3441;--text:#f5f7fb;--muted:#9ba8b8;
+ --red:#f04455;--red2:#ff6b78;--orange:#f3a45b;--green:#43c995;--blue:#6daeff;--radius:20px;
+ --shadow:0 16px 38px #0005;--soft-red:#351b25;--surface:#11151b;
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 12% -12%,#351923 0,transparent 34%),radial-gradient(ellipse at 95% 5%,#18283a 0,transparent 28%),var(--bg);letter-spacing:.005em}
+.wrap{max-width:1540px;padding:28px 34px 46px}
+.top{position:relative;padding:6px 0 22px;margin-bottom:20px;border-bottom:1px solid #ffffff10}
+.brand{gap:14px}.logo{width:50px;height:50px;border-radius:17px;background:linear-gradient(145deg,#ff6473,#c91d3d);box-shadow:0 9px 28px #ed3d4d40, inset 0 1px 0 #ffffff55;font-size:25px}
+.brand h1{font-size:24px;letter-spacing:-.04em}.brand p{font-size:13px;color:#aab4c2}
+.topRight{align-items:center}.topRight button{border-radius:11px}
+.desktop-nav{display:flex;gap:8px;overflow-x:auto;padding:7px;background:#12161d;border:1px solid #ffffff12;border-radius:16px;margin:0 0 24px;box-shadow:0 8px 24px #0002}
+.desktop-tab{padding:11px 17px;border-radius:11px;font-size:13px;font-weight:750;transition:background .18s,color .18s,transform .18s}
+.desktop-tab:not(.active):hover{background:#ffffff0b;color:var(--text)}
+.desktop-tab.active{background:linear-gradient(135deg,var(--red),#cf263f);color:#fff;box-shadow:0 6px 18px #ed3d4d35}
+.page{animation:formaFade .24s ease both}
+@keyframes formaFade{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.page> .grid:first-child{margin-top:0}
+.card{position:relative;background:linear-gradient(145deg,#1a2029 0%,#141920 78%);border:1px solid #ffffff12;border-radius:21px;padding:21px;box-shadow:0 9px 26px #0002;transition:border-color .2s,transform .2s,box-shadow .2s}
+.card:hover{border-color:#ffffff20;box-shadow:0 14px 32px #0003}
+.card h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.card h3{font-size:14px;font-weight:750}
+.grid{gap:17px}.grid.stats{gap:14px}
+.grid.stats>.card{min-height:145px;overflow:hidden}
+.grid.stats>.card:after{content:"";position:absolute;width:115px;height:115px;border-radius:50%;right:-42px;top:-45px;background:radial-gradient(circle,#f0445520,transparent 68%);pointer-events:none}
+.eyebrow{font-size:10px;letter-spacing:.13em;color:#a7b2c1}
+.big{font-size:34px;letter-spacing:-.055em;font-weight:850;margin:8px 0 5px}
+.mini{line-height:1.55}.muted{color:#aab4c2}
+.metric{padding:12px 0;border-bottom-color:#ffffff10}
+.bar,.progress{height:9px;background:#2b3440;border-radius:30px}
+.bar>span{background:linear-gradient(90deg,#e93650,#ff8a7b);box-shadow:0 0 12px #ed3d4d55}
+.macro{background:linear-gradient(145deg,#252d39,#1b222c);border:1px solid #ffffff0b;border-radius:15px;padding:13px}
+.pill{background:#28313d;color:#dce4ef;border:1px solid #ffffff0a;padding:5px 10px}
+.pill.red{background:#451e2a;color:#ffb5bd;border-color:#703040}
+button{border-radius:12px;transition:filter .18s,transform .18s,box-shadow .18s}
+button:hover{filter:brightness(1.09);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button:not(.secondary):not(.ghost){background:linear-gradient(135deg,#f04455,#d92f49);box-shadow:0 5px 15px #ed3d4d22}
+button.secondary{background:linear-gradient(145deg,#293342,#202833);border:1px solid #ffffff14}
+button.ghost{border-color:#ffffff1a}
+.field input,.field select,.setrow input,.set-row input{background:#10151c;border:1px solid #303b49;border-radius:11px}
+.field input:focus,.field select:focus,.setrow input:focus,.set-row input:focus{border-color:var(--red2);box-shadow:0 0 0 3px #f0445518}
+.actions{gap:9px}
+.meal,.routine,.workout-card,.history-card,.medal-card{background:linear-gradient(145deg,#1b222c,#141920);border:1px solid #ffffff12;border-radius:16px}
+.foodrow{border-bottom-color:#ffffff12}
+.chart{background:linear-gradient(145deg,#111720,#0e131a);border:1px solid #ffffff12;border-radius:16px}
+.notice{background:#33271c;border-color:#76502a;color:#ffdda9}
+.empty{border-color:#465262;background:#111720}
+.table th,.table td{border-bottom-color:#ffffff12}
+.table th{color:#a9b5c5}
+.home-menu{padding:20px 0}
+.home-menu h2{font-size:25px;letter-spacing:-.04em}
+.home-menu-grid{gap:14px}
+.home-tile{min-height:142px;padding:20px;border-radius:20px;background:linear-gradient(145deg,#202a38,#151b24);border:1px solid #ffffff13;box-shadow:0 10px 24px #0003;transition:transform .2s,border-color .2s,background .2s}
+.home-tile:hover{transform:translateY(-3px);border-color:#f0445566;background:linear-gradient(145deg,#2b2733,#171d27)}
+.home-tile span{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#4a2430,#2b202a);font-size:25px}
+.home-tile b{font-size:16px;margin-top:5px}.home-tile small{font-size:12px}
+.page-back{margin:0 0 18px}.page-back button{border-radius:12px}
+.workout-cover{background:linear-gradient(135deg,#3a2430,#1d2d40)}
+.exercise-image{background:linear-gradient(145deg,#332631,#263749)}
+.exercise-guide{background:linear-gradient(135deg,#1e2937,#171d26);border-color:#ffffff14}
+.exercise-guide-art{background:radial-gradient(circle at 50% 40%,#3b4a5e,#171e29 75%)}
+.exercise-guide-btn{background:#263548!important;border-color:#3a506b!important;color:#d7e8ff!important}
+.medal-icon{background:linear-gradient(145deg,#5b4727,#b4873c);box-shadow:0 5px 15px #b4873c20}
+.history-chip{background:#222c39;border-color:#ffffff10}
+.footer{color:#788597}
+#formaAccountEmail{color:#aeb9c8!important}
+@media(min-width:1000px){
+ .grid.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .grid.two{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+ .page>.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:900px){.wrap{padding:22px}.card{padding:17px}}
+@media(max-width:600px){
+ body{background:radial-gradient(ellipse at 50% -10%,#351923 0,transparent 38%),var(--bg)}
+ .wrap{padding:13px 13px 30px}
+ .top{align-items:center;padding-bottom:15px;margin-bottom:13px}
+ .brand{gap:10px}.logo{width:43px;height:43px;border-radius:14px;font-size:21px}
+ .brand h1{font-size:20px}.brand p{font-size:11px}
+ .topRight{max-width:none;gap:5px;justify-content:flex-end}
+ .topRight button{font-size:10px;padding:7px 8px}
+ #formaAccount{max-width:100%;margin-bottom:4px!important}
+ #formaAccountEmail{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .home-menu{padding:12px 0 20px}
+ .home-menu h2{font-size:23px}
+ .home-menu-grid{gap:10px;margin-top:14px}
+ .home-tile{min-height:124px;padding:13px;border-radius:17px;gap:6px}
+ .home-tile span{width:42px;height:42px;font-size:22px;border-radius:13px}
+ .home-tile b{font-size:14px}.home-tile small{font-size:11px;line-height:1.35}
+ .page-back{padding:4px 0 10px}.page-back strong{font-size:16px}
+ .grid.stats{gap:9px}.grid.stats>.card{min-height:125px}
+ .card{padding:14px;border-radius:17px}
+ .card h2{font-size:15px;margin-bottom:10px}
+ .big{font-size:27px}
+ .grid{gap:11px}
+ .macrobar{gap:6px}.macro{padding:10px 8px}.macro b{font-size:16px}
+ .actions button{flex:1 1 auto}
+ .formgrid,.formgrid.three{gap:8px}
+ .chart{height:190px}
+ .setrow{grid-template-columns:24px 1fr 1fr 1fr 34px;gap:4px}
+ .setrow input{padding:7px 4px;font-size:12px}
+ .set-row{gap:4px}
+ .timer{font-size:45px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
 <body><style>
 #formaAuth{position:fixed;inset:0;z-index:99999;background:#0e1013;display:flex;align-items:center;justify-content:center;padding:20px}
 #formaAuth .auth-card{width:min(420px,100%);background:#171a1f;border:1px solid #2c323b;border-radius:20px;padding:25px}
