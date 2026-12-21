@@ -567,7 +567,9 @@ async function formaLoadCloud(){
   formaCloudReady=false;formaOriginalSetItem.call(localStorage,KEY,JSON.stringify(db));
  }else{
   // Premier accès : conserve les données locales déjà présentes et initialise le cloud.
+  formaCloudReady=true;
   await formaCloudSave();
+  return;
  }
  formaCloudReady=true;
 }
