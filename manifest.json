@@ -1,24 +1,24 @@
 {
-  "id": "/FORMA/",
+  "id": "https://julienfsk.github.io/FORMA/",
   "name": "FORMA – Nutrition & entraînement",
   "short_name": "FORMA",
   "description": "Suivi nutritionnel, entraînement et progression",
   "lang": "fr-FR",
-  "start_url": "/FORMA/",
-  "scope": "/FORMA/",
+  "start_url": "https://julienfsk.github.io/FORMA/",
+  "scope": "https://julienfsk.github.io/FORMA/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0e1013",
   "theme_color": "#101114",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "https://julienfsk.github.io/FORMA/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "https://julienfsk.github.io/FORMA/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
