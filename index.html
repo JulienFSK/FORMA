@@ -522,9 +522,9 @@ const oldGo=go;go=function(p){oldGo(p);if(p==='training')renderSession()};
 
 
 /* FORMA V18 — comptes Supabase et synchronisation */
-const FORMA_SUPABASE_URL='https://drelyykxptuksnslkqso.supabase.co';
-const FORMA_SUPABASE_KEY='sb_publishable_sF2x7iNvlIPswxaedEQ8vg_Opu3jJYq';
-const FORMA_AUTH_KEY='forma_auth_session_v1';
+var FORMA_SUPABASE_URL='https://drelyykxptuksnslkqso.supabase.co';
+var FORMA_SUPABASE_KEY='sb_publishable_sF2x7iNvlIPswxaedEQ8vg_Opu3jJYq';
+var FORMA_AUTH_KEY='forma_auth_session_v1';
 let formaSession=null,formaCloudReady=false,formaSyncTimer=null,formaSyncBusy=false,formaSyncAgain=false;
 function formaStatus(msg){const el=document.getElementById('formaAuthStatus');if(el)el.textContent=msg||'';}
 function formaAuthHeaders(token){return token?{'apikey':FORMA_SUPABASE_KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'}:{'apikey':FORMA_SUPABASE_KEY,'Content-Type':'application/json'};}
