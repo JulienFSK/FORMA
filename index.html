@@ -762,6 +762,8 @@ document.getElementById('formaLogout').onclick=async()=>{
 })();
 
 renderAll();
+// Sur ordinateur, ouvrir la Vue d’ensemble par défaut ; sur mobile, conserver le menu d’icônes.
+if(window.matchMedia('(min-width: 601px)').matches){go('dashboard');}
 </script>
 <script>
 /* FORMA V18.3 — garde-fou des boutons d'authentification */
