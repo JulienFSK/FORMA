@@ -74,8 +74,32 @@
 <meta name="apple-mobile-web-app-title" content="FORMA">
 
 </head>
-<body><div class="wrap">
-<header class="top"><div class="brand"><div class="logo">F</div><div><h1>FORMA</h1><p>Nutrition · entraînement · progression</p></div></div><div class="topRight"><button class="secondary small" id="exportBtn">Sauvegarder</button><button class="ghost small" id="importBtn">Importer</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></header>
+<body><style>
+#formaAuth{position:fixed;inset:0;z-index:99999;background:#0e1013;display:flex;align-items:center;justify-content:center;padding:20px}
+#formaAuth .auth-card{width:min(420px,100%);background:#171a1f;border:1px solid #2c323b;border-radius:20px;padding:25px}
+#formaAuth h2{margin:0 0 8px}#formaAuth p{color:#9ba4b1;font-size:14px}
+#formaAuth input{width:100%;margin:7px 0 12px;padding:13px;border-radius:10px;border:1px solid #39414d;background:#101318;color:#fff}
+#formaAuth .auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+#formaAuth button{flex:1;min-width:130px}#formaAuth .auth-status{min-height:22px;color:#f29b38;font-size:13px;margin-top:12px}
+#formaAccount{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+</style>
+<div id="formaAuth">
+ <div class="auth-card">
+  <div class="brand"><div class="logo">F</div><div><h1>FORMA</h1><p>Nutrition · entraînement · progression</p></div></div>
+  <h2>Ton espace personnel</h2>
+  <p>Connecte-toi pour retrouver tes données sur tous tes appareils, ou crée ton compte.</p>
+  <label for="formaEmail">Adresse e-mail</label>
+  <input id="formaEmail" type="email" autocomplete="email" placeholder="exemple@email.com">
+  <label for="formaPassword">Mot de passe</label>
+  <input id="formaPassword" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
+  <div class="auth-actions">
+   <button id="formaLogin">Se connecter</button>
+   <button class="secondary" id="formaSignup">Créer un compte</button>
+  </div>
+  <div class="auth-status" id="formaAuthStatus" role="status"></div>
+ </div>
+</div><div class="wrap" id="formaApp" style="display:none">
+<header class="top"><div class="brand"><div class="logo">F</div><div><h1>FORMA</h1><p>Nutrition · entraînement · progression</p></div></div><div class="topRight"><div id="formaAccount" style="margin-bottom:7px;justify-content:flex-end"><span id="formaAccountEmail" style="font-size:11px;color:#9ba4b1"></span><button class="ghost small" id="formaLogout" type="button">Déconnexion</button></div><button class="secondary small" id="exportBtn">Sauvegarder</button><button class="ghost small" id="importBtn">Importer</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></header>
 <section id="homeMenu" class="home-menu">
 <h2>Que souhaites-tu faire ?</h2><p class="mini">Choisis une rubrique pour accéder directement à ton espace.</p>
 <div class="home-menu-grid">
@@ -495,6 +519,102 @@ function markSet(e,s){const x=db.activeSession.exercises[e].sets[s];x.done=!x.do
 function addExerciseToSession(){const name=prompt('Nom de l’exercice :');if(!name)return;const sets=Math.max(1,Math.min(10,+prompt('Nombre de séries','3')||3)),reps=+prompt('Répétitions cibles','10')||10;db.activeSession.exercises.push({title:name,rest:90,sets:Array.from({length:sets},()=>({weight:'',reps,done:false}))});saveSession()}
 function startRest(sec){restRemaining=sec;const n=document.getElementById('restNotice');if(n)n.style.display='block';const c=document.getElementById('restClock');if(c)c.textContent=sec+' s';}
 const oldGo=go;go=function(p){oldGo(p);if(p==='training')renderSession()};
+
+
+/* FORMA V18 — comptes Supabase et synchronisation */
+const FORMA_SUPABASE_URL='https://drelyykxptuksnslkqso.supabase.co';
+const FORMA_SUPABASE_KEY='sb_publishable_sF2x7iNvlIPswxaedEQ8vg_Opu3jJYq';
+const FORMA_AUTH_KEY='forma_auth_session_v1';
+let formaSession=null,formaCloudReady=false,formaSyncTimer=null,formaSyncBusy=false,formaSyncAgain=false;
+function formaStatus(msg){const el=document.getElementById('formaAuthStatus');if(el)el.textContent=msg||'';}
+function formaAuthHeaders(token){return {'apikey':FORMA_SUPABASE_KEY,'Authorization':'Bearer '+(token||FORMA_SUPABASE_KEY),'Content-Type':'application/json'};}
+function formaStoreSession(x){formaSession=x;localStorage.setItem(FORMA_AUTH_KEY,JSON.stringify(x));}
+async function formaAuthRequest(path,body){
+ const res=await fetch(FORMA_SUPABASE_URL+'/auth/v1/'+path,{method:'POST',headers:formaAuthHeaders(),body:JSON.stringify(body)});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.msg||data.message||data.error_description||data.error||'Erreur de connexion ('+res.status+')');
+ return data;
+}
+async function formaRefresh(){
+ if(!formaSession?.refresh_token)return false;
+ try{const x=await formaAuthRequest('token?grant_type=refresh_token',{refresh_token:formaSession.refresh_token});formaStoreSession(x);return true;}catch(e){localStorage.removeItem(FORMA_AUTH_KEY);formaSession=null;return false;}
+}
+async function formaRequest(path,options={},retry=true){
+ const headers={...formaAuthHeaders(formaSession?.access_token),...(options.headers||{})};
+ const res=await fetch(FORMA_SUPABASE_URL+path,{...options,headers});
+ if(res.status===401&&retry&&await formaRefresh())return formaRequest(path,options,false);
+ const txt=await res.text();let data=null;try{data=txt?JSON.parse(txt):null}catch{}
+ if(!res.ok)throw new Error(data?.message||data?.error||txt||'Erreur serveur ('+res.status+')');
+ return data;
+}
+async function formaCloudSave(){
+ if(!formaCloudReady||!formaSession?.user?.id)return;
+ if(formaSyncBusy){formaSyncAgain=true;return;}
+ formaSyncBusy=true;
+ try{
+  await formaRequest('/rest/v1/forma_data?on_conflict=user_id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:formaSession.user.id,data:db,updated_at:new Date().toISOString()})});
+  const el=document.getElementById('formaAccountEmail');if(el)el.title='Synchronisé avec Supabase';
+ }catch(e){console.warn('FORMA synchronisation cloud :',e);const el=document.getElementById('formaAccountEmail');if(el)el.title='Synchronisation en attente : '+e.message;}
+ finally{formaSyncBusy=false;if(formaSyncAgain){formaSyncAgain=false;formaCloudSave();}}
+}
+function formaScheduleSync(){if(!formaCloudReady)return;clearTimeout(formaSyncTimer);formaSyncTimer=setTimeout(formaCloudSave,1200);}
+const formaOriginalSetItem=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){formaOriginalSetItem.call(this,k,v);if(k===KEY)formaScheduleSync();};
+async function formaLoadCloud(){
+ const rows=await formaRequest('/rest/v1/forma_data?select=data,updated_at&user_id=eq.'+encodeURIComponent(formaSession.user.id));
+ if(Array.isArray(rows)&&rows.length&&rows[0].data&&typeof rows[0].data==='object'){
+  db={...structuredClone(seed),...rows[0].data,profile:{...seed.profile,...(rows[0].data.profile||{})}};
+  formaCloudReady=false;formaOriginalSetItem.call(localStorage,KEY,JSON.stringify(db));
+ }else{
+  // Premier accès : conserve les données locales déjà présentes et initialise le cloud.
+  await formaCloudSave();
+ }
+ formaCloudReady=true;
+}
+function formaShowApp(){
+ document.getElementById('formaAuth').style.display='none';
+ document.getElementById('formaApp').style.display='';
+ const email=formaSession?.user?.email||'Compte connecté';
+ document.getElementById('formaAccountEmail').textContent=email;
+ renderAll();
+}
+async function formaEnter(session){
+ formaStoreSession(session);
+ formaStatus('Chargement de tes données…');
+ try{await formaLoadCloud();formaShowApp();formaStatus('');}
+ catch(e){formaCloudReady=false;formaStatus('Connexion réussie, mais synchronisation impossible : '+e.message+'. Réessaie.');}
+}
+document.getElementById('formaLogin').onclick=async()=>{
+ const email=document.getElementById('formaEmail').value.trim(),password=document.getElementById('formaPassword').value;
+ if(!email||!password){formaStatus('Renseigne ton e-mail et ton mot de passe.');return;}
+ document.getElementById('formaLogin').disabled=true;formaStatus('Connexion…');
+ try{const x=await formaAuthRequest('token?grant_type=password',{email,password});await formaEnter(x);}
+ catch(e){formaStatus(e.message);}
+ finally{document.getElementById('formaLogin').disabled=false;}
+};
+document.getElementById('formaSignup').onclick=async()=>{
+ const email=document.getElementById('formaEmail').value.trim(),password=document.getElementById('formaPassword').value;
+ if(!email||!password){formaStatus('Renseigne ton e-mail et choisis un mot de passe.');return;}
+ document.getElementById('formaSignup').disabled=true;formaStatus('Création du compte…');
+ try{
+  const x=await formaAuthRequest('signup',{email,password});
+  if(x.access_token){await formaEnter(x);}
+  else formaStatus('Compte créé. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.');
+ }catch(e){formaStatus(e.message);}
+ finally{document.getElementById('formaSignup').disabled=false;}
+};
+document.getElementById('formaLogout').onclick=async()=>{
+ if(!confirm('Se déconnecter de FORMA sur cet appareil ?'))return;
+ formaCloudReady=false;clearTimeout(formaSyncTimer);
+ try{if(formaSession?.access_token)await formaRequest('/auth/v1/logout',{method:'POST'},false);}catch(e){console.warn(e);}
+ formaSession=null;localStorage.removeItem(FORMA_AUTH_KEY);localStorage.removeItem(KEY);location.reload();
+};
+(async function formaInitAuth(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(FORMA_AUTH_KEY)||'null');
+  if(saved?.access_token&&saved?.refresh_token){formaSession=saved;await formaEnter(saved);}
+ }catch(e){console.warn('Session FORMA non restaurée',e);}
+})();
 
 renderAll();
 </script>
