@@ -599,7 +599,7 @@ document.getElementById('formaSignup').onclick=async()=>{
  if(!email||!password){formaStatus('Renseigne ton e-mail et choisis un mot de passe.');return;}
  document.getElementById('formaSignup').disabled=true;formaStatus('Création du compte…');
  try{
-  const x=await formaAuthRequest('signup',{email,password});
+  const x=await formaAuthRequest('signup?redirect_to='+encodeURIComponent('https://julienfsk.github.io/FORMA/'),{email,password});
   if(x.access_token){await formaEnter(x);}
   else formaStatus('Compte créé. Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.');
  }catch(e){formaStatus(e.message);}
@@ -613,9 +613,19 @@ document.getElementById('formaLogout').onclick=async()=>{
 };
 (async function formaInitAuth(){
  try{
+  const hash=new URLSearchParams(location.hash.replace(/^#/,''));
+  const accessToken=hash.get('access_token'),refreshToken=hash.get('refresh_token'),authType=hash.get('type');
+  if(accessToken&&refreshToken){
+   const session={access_token:accessToken,refresh_token:refreshToken,token_type:hash.get('token_type')||'bearer',expires_in:Number(hash.get('expires_in')||3600),expires_at:Number(hash.get('expires_at')||0),user:{id:JSON.parse(atob(accessToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub,email:JSON.parse(atob(accessToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email}};
+   history.replaceState(null,document.title,location.pathname+location.search);
+   await formaEnter(session);
+   return;
+  }
+  const authError=hash.get('error_description')||hash.get('error');
+  if(authError){history.replaceState(null,document.title,location.pathname+location.search);formaStatus('Confirmation impossible : '+decodeURIComponent(authError.replace(/\\+/g,' ')));return;}
   const saved=JSON.parse(localStorage.getItem(FORMA_AUTH_KEY)||'null');
   if(saved?.access_token&&saved?.refresh_token){formaSession=saved;await formaEnter(saved);}
- }catch(e){console.warn('Session FORMA non restaurée',e);}
+ }catch(e){console.warn('Session FORMA non restaurée',e);formaStatus('Erreur lors de la validation du compte : '+(e.message||e));}
 })();
 
 renderAll();
