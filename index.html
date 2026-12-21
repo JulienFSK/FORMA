@@ -208,6 +208,28 @@ button.ghost{border-color:#ffffff1a}
 #formaAuth .auth-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
 #formaAuth button{flex:1;min-width:130px}#formaAuth .auth-status{min-height:22px;color:#f29b38;font-size:13px;margin-top:12px}
 #formaAccount{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* FORMA V21 — navigation mobile façon application et adaptation desktop */
+.mobile-bottom-nav{display:none}
+@media(max-width:600px){
+ body{padding-bottom:92px}
+ #homeMenu{display:none!important}
+ .page-back{display:none!important}
+ .mobile-bottom-nav{position:fixed;z-index:1000;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 7px;background:rgba(27,32,43,.96);border:1px solid rgba(255,255,255,.09);border-radius:24px;box-shadow:0 12px 36px #0009;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ .mobile-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;padding:7px 3px 6px;border-radius:17px;background:transparent!important;box-shadow:none!important;color:#9da8b8!important;font-size:10px;font-weight:650;white-space:nowrap;transform:none!important}
+ .mobile-nav-item svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .mobile-nav-item.active{color:#fff!important;background:linear-gradient(135deg,#f18a5c,#e76e55)!important;box-shadow:0 5px 16px #ed805044!important}
+ .mobile-nav-item.active svg{color:#fff}
+ .profile-shortcut{display:none!important}
+ .top{gap:7px}.topRight{max-width:170px}
+ .page.active{padding-bottom:10px}
+}
+@media(min-width:601px){
+ .mobile-bottom-nav{display:none!important}
+ .profile-shortcut{display:inline-flex}
+ .desktop-nav{position:sticky;top:10px;z-index:50}
+ .desktop-tab.active{background:linear-gradient(135deg,#f18a5c,#e76e55);box-shadow:0 6px 18px #ed805033}
+}
 </style>
 <div id="formaAuth">
  <div class="auth-card">
@@ -225,7 +247,13 @@ button.ghost{border-color:#ffffff1a}
   <div class="auth-status" id="formaAuthStatus" role="status"></div>
  </div>
 </div><div class="wrap" id="formaApp" style="display:none">
-<header class="top"><div class="brand"><div class="logo">F</div><div><h1>FORMA</h1><p>Nutrition · entraînement · progression</p></div></div><div class="topRight"><div id="formaAccount" style="margin-bottom:7px;justify-content:flex-end"><span id="formaAccountEmail" style="font-size:11px;color:#9ba4b1"></span><button class="ghost small" id="formaLogout" type="button">Déconnexion</button></div><button class="secondary small" id="exportBtn">Sauvegarder</button><button class="ghost small" id="importBtn">Importer</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></header>
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navigation mobile">
+ <button class="mobile-nav-item active" data-mobile-page="dashboard" onclick="go('dashboard')" aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
+ <button class="mobile-nav-item" data-mobile-page="nutrition" onclick="go('nutrition')" aria-label="Nutrition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-3 4-6 7-6 11a6 6 0 0 0 12 0c0-4-3-7-6-11Z"/><path d="M9 15c.4 1.4 1.4 2.2 3 2.5"/></svg><span>Nutrition</span></button>
+ <button class="mobile-nav-item" data-mobile-page="training" onclick="go('training')" aria-label="Entraînement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6m3-9v12m12-12v12m3-9v6M6 12h12"/></svg><span>Entraînement</span></button>
+ <button class="mobile-nav-item" data-mobile-page="measure" onclick="go('measure')" aria-label="Statistiques"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg><span>Stats</span></button>
+</nav>
+<header class="top"><div class="brand"><div class="logo">F</div><div><h1>FORMA</h1><p>Nutrition · entraînement · progression</p></div></div><div class="topRight"><div id="formaAccount" style="margin-bottom:7px;justify-content:flex-end"><span id="formaAccountEmail" style="font-size:11px;color:#9ba4b1"></span><button class="ghost small profile-shortcut" type="button" onclick="go('settings')">Profil</button><button class="ghost small" id="formaLogout" type="button">Déconnexion</button></div><button class="secondary small" id="exportBtn">Sauvegarder</button><button class="ghost small" id="importBtn">Importer</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></header>
 <nav id="tabs" class="desktop-nav" aria-label="Navigation principale">
  <button class="desktop-tab active" data-page="dashboard">Vue d’ensemble</button>
  <button class="desktop-tab" data-page="nutrition">Nutrition</button>
@@ -355,8 +383,8 @@ function bmr(){const p=db.profile,w=Number(currentMeasure().weight||p.weight),ba
 function targets(){const a=activity(),maintenance=bmr()*a.factor,cal= Math.max(1000,Math.round(maintenance-(db.profile.goal==='deficit'?300:0)));let p=Math.round(2*Number(currentMeasure().weight||db.profile.weight)),f=Math.round(.9*Number(currentMeasure().weight||db.profile.weight)),c=Math.max(0,Math.round((cal-p*4-f*9)/4));return{...a,maintenance:Math.round(maintenance),cal,p,f,c}}
 function dayFoods(){return db.foods.filter(f=>f.date===today())}
 function sums(items){return items.reduce((a,f)=>({kcal:a.kcal+(+f.kcal||0),p:a.p+(+f.p||0),c:a.c+(+f.c||0),f:a.f+(+f.f||0)}),{kcal:0,p:0,c:0,f:0})}
-function go(page){document.getElementById('homeMenu').style.display='none';document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active',s.id===page));const target=document.getElementById(page);if(target&&!target.querySelector('.page-back')){const head=document.createElement('div');head.className='page-back';head.innerHTML=`<button class="secondary" onclick="showHomeMenu()">← Menu</button><strong>${({dashboard:'Vue d’ensemble',nutrition:'Nutrition',training:'Entraînement',measure:'Mes mesures',settings:'Profil & réglages'})[page]||''}</strong>`;target.prepend(head)}if(page==='measure')drawMeasures();if(page==='dashboard')drawWeight();if(page==='training')renderSession();window.scrollTo({top:0,behavior:'smooth'});}
-function showHomeMenu(){document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));document.getElementById('homeMenu').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+function go(page){document.getElementById('homeMenu').style.display='none';document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('.desktop-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.mobile-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.mobilePage===page));const target=document.getElementById(page);if(target&&!target.querySelector('.page-back')){const head=document.createElement('div');head.className='page-back';head.innerHTML=`<button class="secondary" onclick="showHomeMenu()">← Menu</button><strong>${({dashboard:'Vue d’ensemble',nutrition:'Nutrition',training:'Entraînement',measure:'Mes mesures',settings:'Profil & réglages'})[page]||''}</strong>`;target.prepend(head)}if(page==='measure')drawMeasures();if(page==='dashboard')drawWeight();if(page==='training')renderSession();window.scrollTo({top:0,behavior:'smooth'});}
+function showHomeMenu(){go('dashboard');}
 const tabsEl=document.getElementById('tabs');if(tabsEl)tabsEl.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b){document.querySelectorAll('.desktop-tab').forEach(x=>x.classList.toggle('active',x===b));go(b.dataset.page)}});
 function renderAll(){renderDashboard();renderNutrition();renderRecipes();renderRoutines();renderHistory();renderMedals();renderSettings();renderMeasureRows();renderSession();}
 function renderDashboard(){const m=currentMeasure(),t=targets(),s=sums(dayFoods());document.getElementById('dWeight').textContent=fmt(m.weight,1)+' kg';document.getElementById('dFat').textContent=fmt(m.fat,1)+' %';document.getElementById('dMuscle').textContent=fmt(m.muscle,1)+' kg';document.getElementById('dWater').textContent=fmt(m.water,1)+' %';document.getElementById('dBMI').textContent=fmt(m.bmi,1);document.getElementById('dBio').textContent=fmt(m.bio)+' ans';document.getElementById('dRegularity').textContent=fmt(m.regularity)+' / 100';document.getElementById('dCalories').textContent=fmt(s.kcal)+' / '+fmt(t.cal);document.getElementById('dCalBar').style.width=Math.min(100,s.kcal/t.cal*100)+'%';document.getElementById('dCalRemaining').textContent='Reste '+fmt(Math.max(0,t.cal-s.kcal))+' kcal';document.getElementById('dSessions').textContent=t.n;document.getElementById('dActivity').textContent=t.label+' · ×'+String(t.factor).replace('.',',');document.getElementById('dGoal').textContent=db.profile.goal==='deficit'?'Déficit −300':'Maintien';document.getElementById('dTarget').textContent=fmt(t.cal)+' kcal';document.getElementById('dProtein').textContent=t.p+' g';document.getElementById('dCarbs').textContent=t.c+' g';document.getElementById('dFatMacro').textContent=t.f+' g';[['dProteinBar',s.p/t.p],['dCarbsBar',s.c/t.c],['dFatBar',s.f/t.f]].forEach(([id,v])=>document.getElementById(id).style.width=Math.min(100,v*100)+'%');const meals=['Matin','Midi','Goûter','Soir'];document.getElementById('dayMeals').innerHTML=meals.map(meal=>{const a=dayFoods().filter(x=>x.meal===meal),z=sums(a);return `<div class="metric"><span>${meal}</span><b>${fmt(z.kcal)} kcal</b></div>`}).join('');drawWeight();}
@@ -776,8 +804,8 @@ document.getElementById('formaLogout').onclick=async()=>{
 })();
 
 renderAll();
-// Sur ordinateur, ouvrir la Vue d’ensemble par défaut ; sur mobile, conserver le menu d’icônes.
-if(window.matchMedia('(min-width: 601px)').matches){go('dashboard');}
+// Ouvrir la Vue d’ensemble par défaut sur ordinateur et téléphone.
+go('dashboard');
 </script>
 <script>
 /* FORMA V18.3 — garde-fou des boutons d'authentification */
