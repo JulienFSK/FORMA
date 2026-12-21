@@ -621,6 +621,31 @@ document.getElementById('formaLogout').onclick=async()=>{
 renderAll();
 </script>
 <script>
+/* FORMA V18.3 — garde-fou des boutons d'authentification */
+(function(){
+ const status=document.getElementById('formaAuthStatus');
+ const login=document.getElementById('formaLogin');
+ const signup=document.getElementById('formaSignup');
+ function show(message){if(status)status.textContent=message;}
+ async function run(kind){
+  const email=document.getElementById('formaEmail')?.value.trim();
+  const password=document.getElementById('formaPassword')?.value||'';
+  if(!email||!password){show('Renseigne ton e-mail et ton mot de passe.');return;}
+  const button=kind==='signup'?signup:login;
+  button.disabled=true;show(kind==='signup'?'Création du compte en cours…':'Connexion en cours…');
+  try{
+   const result=await formaAuthRequest(kind==='signup'?'signup':'token?grant_type=password',kind==='signup'?{email,password}:{email,password});
+   if(kind==='signup'&&!result.access_token){show('Compte créé. Vérifie tes e-mails pour confirmer ton adresse, puis connecte-toi.');return;}
+   await formaEnter(result);
+  }catch(error){show('Erreur Supabase : '+(error?.message||String(error)));}
+  finally{button.disabled=false;}
+ }
+ // Réaffecte les gestionnaires après le script principal pour garantir leur présence.
+ login.onclick=()=>run('login');
+ signup.onclick=()=>run('signup');
+})();
+</script>
+<script>
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("Service worker:", err));
